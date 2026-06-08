@@ -553,9 +553,16 @@ function handleLogin(event) {
   
   // Call Apps Script API
   fetch(`${APPS_SCRIPT_URL}?action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`)
-    .then(response => response.json())
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      return response.json();
+    })
     .then(data => {
-      if (data.status) {
+      console.log('Login response:', data); // Debug log
+      
+      if (data.status && data.user) {
         currentUser = data.user;
         localStorage.setItem('currentUser', JSON.stringify(data.user));
         showToast('success', 'Login Berhasil', `Selamat datang, ${data.user.nama}!`);
@@ -571,24 +578,12 @@ function handleLogin(event) {
     })
     .catch(err => {
       console.error('Login error:', err);
-      showToast('error', 'Error', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+      showToast('error', 'Error', 'Gagal menghubungi server. Cek koneksi internet atau URL Apps Script.');
     })
     .finally(() => {
       btn.innerHTML = originalHTML;
       btn.disabled = false;
     });
-}
-
-function handleLogout() {
-  if (confirm('Yakin ingin logout?')) {
-    localStorage.removeItem('currentUser');
-    currentUser = null;
-    stopScanner();
-    document.getElementById('view-scanner').classList.add('hide');
-    document.getElementById('view-login').classList.remove('hide');
-    document.getElementById('form-login').reset();
-    showToast('info', 'Logout', 'Anda telah keluar dari sistem.');
-  }
 }
 
 // =========================================================================
