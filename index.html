@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inventaris Mobile Phone - Fast Scanner</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Html5-QRCode Scanner -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+}
+
+.hide { display: none !important; }
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* LOGIN SCREEN */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-card {
+  background: white;
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  width: 100%;
+  max-width: 400px;
+  animation: slideUp 0.5s ease-out;
+}
+
+/* SCANNER SCREEN */
+.scanner-screen {
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.header-card {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-icon {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: white;
+}
+
+#reader {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  background: #000;
+  margin-bottom: 20px;
+}
+
+#reader video {
+  border-radius: 20px;
+  width: 100%;
+  height: auto;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  margin-bottom: 20px;
+  animation: slideUp 0.3s ease-out;
+}
+
+.btn {
+  padding: 16px 32px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s;
+  width: 100%;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  color: white;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #1f2937;
+  font-size: 14px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s;
+  background: #f9fafb;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.input-group input:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.alert {
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.3s ease-out;
+}
+
+.alert-success {
+  background: #d1fae5;
+  color: #065f46;
+  border-left: 4px solid #10b981;
+}
+
+.alert-error {
+  background: #fee2e2;
+  color: #991b1b;
+  border-left: 4px solid #ef4444;
+}
+
+.alert-info {
+  background: #dbeafe;
+  color: #1e40af;
+  border-left: 4px solid #3b82f6;
+}
+
+.badge {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.detail-box {
+  background: #f9fafb;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  border: 2px solid #e5e7eb;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.detail-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.stat-item {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  border: 2px solid #e5e7eb;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: white;
+  padding: 16px 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 9999;
+  transform: translateX(400px);
+  opacity: 0;
+  transition: all 0.3s;
+  max-width: 90%;
+}
+
+.toast.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.toast.success { border-left: 4px solid #10b981; }
+.toast.error { border-left: 4px solid #ef4444; }
+.toast.info { border-left: 4px solid #3b82f6; }
+
+@media (max-width: 640px) {
+  .container { padding: 12px; }
+  .card { padding: 20px; }
+  .login-card { padding: 30px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast">
+  <i id="toast-icon" class="fas fa-check-circle text-2xl"></i>
+  <div>
+    <p id="toast-title" class="font-semibold text-sm"></p>
+    <p id="toast-message" class="text-xs opacity-80"></p>
+  </div>
+</div>
+
+  <!-- VIEW: LOGIN -->
+<div id="view-login" class="login-screen">
+  <div class="login-card">
+    <div style="text-align: center; margin-bottom: 32px;">
+      <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+        <i class="fas fa-mobile-alt" style="font-size: 36px; color: white;"></i>
+      </div>
+      <h1 style="font-size: 28px; font-weight: 800; color: #1f2937; margin-bottom: 8px;">Inventaris Mobile</h1>
+      <p style="font-size: 14px; color: #6b7280;">Fast QR Scanner System</p>
+    </div>
+
+    <form id="form-login" onsubmit="handleLogin(event)">
+      <div class="input-group">
+        <label><i class="fas fa-user"></i> Username</label>
+        <input type="text" id="login-username" placeholder="Masukkan username" required autocomplete="username">
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-lock"></i> Password</label>
+        <input type="password" id="login-password" placeholder="Masukkan password" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Login</span>
+      </button>
+    </form>
+
+    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid #e5e7eb; text-align: center;">
+      <p style="font-size: 12px; color: #6b7280; margin-bottom: 8px;">Default Login:</p>
+      <p style="font-family: monospace; font-size: 14px; color: #1f2937; font-weight: 600;">admin / admin123</p>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: SCANNER -->
+<div id="view-scanner" class="scanner-screen hide">
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header-card">
+      <div class="header-icon">
+        <i class="fas fa-qrcode"></i>
+      </div>
+      <div style="flex: 1;">
+        <h1 style="font-size: 22px; font-weight: 800; color: #1f2937; margin: 0;">Fast QR Scanner</h1>
+        <p style="font-size: 13px; color: #6b7280; margin: 4px 0 0 0;">Scan QR Code untuk pengeluaran barang</p>
+      </div>
+      <button onclick="handleLogout()" style="background: #fee2e2; color: #991b1b; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+
+    <!-- SCANNER SECTION -->
+    <div id="scanner-section">
+      <div class="card">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <button id="btn-start-scan" class="btn btn-primary" onclick="startScanner()">
+            <i class="fas fa-camera"></i>
+            <span>Mulai Scan QR Code</span>
+          </button>
+        </div>
+
+        <div id="reader" class="hide"></div>
+
+        <div id="scanner-status" class="hide">
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle" style="font-size: 20px;"></i>
+            <div>
+              <strong>Arahkan kamera ke QR Code</strong>
+              <p style="margin: 4px 0 0 0; font-size: 13px;">Deteksi otomatis dalam 0.1-0.5 detik</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="manual-section" class="hide" style="margin-top: 20px; padding-top: 20px; border-top: 2px dashed #e5e7eb;">
+          <p style="text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 16px; font-weight: 600;">
+            <i class="fas fa-keyboard"></i> Atau ketik manual / gunakan barcode scanner
+          </p>
+          <div class="input-group" style="margin-bottom: 0;">
+            <input type="text" id="manual-id" placeholder="Ketik ID atau scan dengan hardware scanner..." onkeypress="handleManualInput(event)" style="text-transform: uppercase;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT SECTION -->
+    <div id="result-section" class="hide">
+      <div class="card">
+        <div id="result-alert"></div>
+
+        <div id="barang-info" class="hide">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px;">
+            <div>
+              <h3 style="font-size: 20px; font-weight: 800; color: #1f2937; margin: 0 0 8px 0;">Detail Barang</h3>
+              <p style="font-size: 13px; color: #6b7280; margin: 0;">Informasi barang yang akan dikeluarkan</p>
+            </div>
+            <span id="stok-badge" class="badge"></span>
+          </div>
+
+          <div class="detail-box">
+            <div class="detail-row">
+              <span class="detail-label">ID Barang</span>
+              <span id="info-id" class="detail-value" style="color: #667eea;"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Nama Barang</span>
+              <span id="info-nama" class="detail-value"></span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-label">Warna</div>
+                <div class="stat-value" id="info-warna">-</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Size</div>
+                <div class="stat-value" id="info-size">-</div>
+              </div>
+            </div>
+          </div>
+
+          <form id="form-pengeluaran" onsubmit="savePengeluaran(event)">
+            <div class="input-group">
+              <label>Jumlah Keluar <span style="color: #ef4444;">*</span></label>
+              <input type="number" id="qty" min="1" required placeholder="Masukkan jumlah...">
+              <p style="font-size: 12px; color: #6b7280; margin-top: 6px;">
+                Stok tersedia: <strong id="stok-tersedia" style="color: #1f2937;">0</strong>
+              </p>
+            </div>
+
+            <div class="input-group">
+              <label>Tanggal <span style="color: #ef4444;">*</span></label>
+              <input type="date" id="tgl" required>
+            </div>
+
+            <div class="input-group">
+              <label>Petugas</label>
+              <input type="text" id="petugas" readonly>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 24px;">
+              <button type="button" class="btn btn-secondary" onclick="resetScanner()">
+                <i class="fas fa-times"></i>
+                <span>Batal</span>
+              </button>
+              <button type="submit" class="btn btn-success" id="btn-save">
+                <i class="fas fa-save"></i>
+                <span>Simpan</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+FILE: index.html (PART 3 - JAVASCRIPT)
+<script>
+// =========================================================================
+// KONFIGURASI
+// =========================================================================
+
+// ⚠️ GANTI INI DENGAN URL APPS SCRIPT ANDA!
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiG_pZszTBEmjzk-9iC4U--Wg0fmR2EKK3Ru9vxK59qzBxrmB4oI32xx9KpeUmZx_ZMQ/exec';
+
+let html5QrcodeScanner = null;
+let currentBarangData = null;
+let currentUser = null;
+
+// =========================================================================
+// LOGIN SYSTEM
+// =========================================================================
+
+function handleLogin(event) {
+  event.preventDefault();
+  
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  
+  const btn = event.target.querySelector('button[type="submit"]');
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = '<span class="loading"></span> <span>Memproses...</span>';
+  btn.disabled = true;
+  
+  // Call Apps Script API
+  fetch(`${APPS_SCRIPT_URL}?action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.status) {
+        currentUser = data.user;
+        localStorage.setItem('currentUser', JSON.stringify(data.user));
+        showToast('success', 'Login Berhasil', `Selamat datang, ${data.user.nama}!`);
+        
+        setTimeout(() => {
+          document.getElementById('view-login').classList.add('hide');
+          document.getElementById('view-scanner').classList.remove('hide');
+          document.getElementById('petugas').value = data.user.nama;
+        }, 1000);
+      } else {
+        showToast('error', 'Login Gagal', data.message || 'Username atau password salah!');
+      }
+    })
+    .catch(err => {
+      console.error('Login error:', err);
+      showToast('error', 'Error', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+    })
+    .finally(() => {
+      btn.innerHTML = originalHTML;
+      btn.disabled = false;
+    });
+}
+
+function handleLogout() {
+  if (confirm('Yakin ingin logout?')) {
+    localStorage.removeItem('currentUser');
+    currentUser = null;
+    stopScanner();
+    document.getElementById('view-scanner').classList.add('hide');
+    document.getElementById('view-login').classList.remove('hide');
+    document.getElementById('form-login').reset();
+    showToast('info', 'Logout', 'Anda telah keluar dari sistem.');
+  }
+}
+
+// =========================================================================
+// SCANNER FUNCTIONS
+// =========================================================================
+
+function startScanner() {
+  document.getElementById('btn-start-scan').classList.add('hide');
+  document.getElementById('reader').classList.remove('hide');
+  document.getElementById('scanner-status').classList.remove('hide');
+  document.getElementById('manual-section').classList.remove('hide');
+
+  const config = {
+    fps: 10,
+    qrbox: { width: 250, height: 250 },
+    aspectRatio: 1.0,
+    rememberLastUsedCamera: true,
+    showTorchButtonIfSupported: true,
+    showZoomSliderIfSupported: true
+  };
+
+  html5QrcodeScanner = new Html5Qrcode("reader");
+  
+  html5QrcodeScanner.start(
+    { facingMode: "environment" },
+    config,
+    onScanSuccess,
+    onScanError
+  ).catch(err => {
+    console.error('Camera error:', err);
+    showToast('error', 'Kamera Tidak Tersedia', 'Gunakan input manual di bawah.');
+    document.getElementById('reader').classList.add('hide');
+    document.getElementById('scanner-status').classList.add('hide');
+  });
+}
+
+function onScanSuccess(decodedText, decodedResult) {
+  // Stop scanner
+  stopScanner();
+  
+  // Play beep sound
+  playBeep();
+  
+  // Process barcode
+  processBarcode(decodedText.trim().toUpperCase());
+}
+
+function onScanError(error) {
+  // Ignore scan errors (normal saat mencari kode)
+}
+
+function stopScanner() {
+  if (html5QrcodeScanner) {
+    html5QrcodeScanner.stop().then(() => {
+      html5QrcodeScanner.clear();
+      html5QrcodeScanner = null;
+    }).catch(err => {
+      console.error('Error stopping scanner:', err);
+    });
+  }
+  
+  document.getElementById('reader').classList.add('hide');
+  document.getElementById('scanner-status').classList.add('hide');
+}
+
+function playBeep() {
+  try {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = 800;
+    oscillator.type = 'sine';
+    
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.1);
+  } catch (err) {
+    console.log('Beep sound not supported');
+  }
+}
+
+// =========================================================================
+// MANUAL INPUT
+// =========================================================================
+
+function handleManualInput(event) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    const idBarang = document.getElementById('manual-id').value.trim().toUpperCase();
+    if (idBarang) {
+      stopScanner();
+      processBarcode(idBarang);
+      document.getElementById('manual-id').value = '';
+    }
+  }
+}
+
+// =========================================================================
+// PROCESS BARCODE
+// =========================================================================
+
+function processBarcode(idBarang) {
+  showAlert('info', `🔍 Mencari barang: ${idBarang}...`);
+  
+  // Call Apps Script API
+  fetch(`${APPS_SCRIPT_URL}?action=quickScan&id=${encodeURIComponent(idBarang)}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.status) {
+        currentBarangData = data.data;
+        showBarangInfo(data.data);
+        playBeep();
+      } else {
+        showAlert('error', data.message || 'Barang tidak ditemukan!');
+        setTimeout(resetScanner, 2000);
+      }
+    })
+    .catch(err => {
+      console.error('Error:', err);
+      showAlert('error', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+      setTimeout(resetScanner, 2000);
+    });
+}
+
+function showBarangInfo(barang) {
+  document.getElementById('scanner-section').classList.add('hide');
+  document.getElementById('result-section').classList.remove('hide');
+  document.getElementById('barang-info').classList.remove('hide');
+  
+  document.getElementById('info-id').textContent = barang.id;
+  document.getElementById('info-nama').textContent = barang.nama;
+  document.getElementById('info-warna').textContent = barang.warna;
+  document.getElementById('info-size').textContent = barang.size;
+  document.getElementById('stok-tersedia').textContent = barang.stok;
+  
+  const stokBadge = document.getElementById('stok-badge');
+  if (barang.stok > 5) {
+    stokBadge.className = 'badge badge-success';
+    stokBadge.textContent = `Stok: ${barang.stok}`;
+  } else if (barang.stok > 0) {
+    stokBadge.className = 'badge badge-warning';
+    stokBadge.textContent = `Stok: ${barang.stok}`;
+  } else {
+    stokBadge.className = 'badge badge-danger';
+    stokBadge.textContent = 'Stok Habis';
+  }
+  
+  // Set default values
+  document.getElementById('tgl').value = '2026-06-08'; // Current date
+  document.getElementById('qty').value = '';
+  
+  // Focus to quantity
+  setTimeout(() => {
+    document.getElementById('qty').focus();
+  }, 300);
+  
+  showAlert('success', `✅ Barang ditemukan: ${barang.nama}`);
+}
+
+// =========================================================================
+// SAVE PENGELUARAN
+// =========================================================================
+
+function savePengeluaran(event) {
+  event.preventDefault();
+  
+  const qty = parseInt(document.getElementById('qty').value);
+  const tgl = document.getElementById('tgl').value;
+  
+  if (qty > currentBarangData.stok) {
+    showAlert('error', `❌ Stok tidak cukup! Tersedia: ${currentBarangData.stok}`);
+    return;
+  }
+  
+  const data = {
+    action: 'tambahPengeluaran',
+    tgl: tgl,
+    idbrg: currentBarangData.id,
+    namabrg: `${currentBarangData.nama} - ${currentBarangData.warna} - ${currentBarangData.size}`,
+    qty: qty,
+    petugas: currentUser ? currentUser.nama : 'Scanner'
+  };
+  
+  const btn = document.getElementById('btn-save');
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = '<span class="loading"></span> <span>Menyimpan...</span>';
+  btn.disabled = true;
+  
+  showAlert('info', '💾 Menyimpan data...');
+  
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data)
+  })
+    .then(response => response.json())
+    .then(result => {
+      if (result.status) {
+        showAlert('success', '✅ Data berhasil disimpan!');
+        showToast('success', 'Berhasil', `Pengeluaran ${qty} unit ${currentBarangData.nama} tersimpan!`);
+        setTimeout(() => {
+          resetScanner();
+        }, 2000);
+      } else {
+        showAlert('error', result.message || '❌ Gagal menyimpan data!');
+      }
+    })
+    .catch(err => {
+      console.error('Error:', err);
+      showAlert('error', '❌ Gagal menghubungi server. Coba lagi.');
+    })
+    .finally(() => {
+      btn.innerHTML = originalHTML;
+      btn.disabled = false;
+    });
+}
+
+// =========================================================================
+// UTILITIES
+// =========================================================================
+
+function showAlert(type, message) {
+  const alertDiv = document.getElementById('result-alert');
+  const icons = {
+    success: 'fa-check-circle',
+    error: 'fa-exclamation-circle',
+    info: 'fa-info-circle'
+  };
+  
+  alertDiv.className = `alert alert-${type}`;
+  alertDiv.innerHTML = `
+    <i class="fas ${icons[type]}" style="font-size: 20px;"></i>
+    <div><strong>${message}</strong></div>
+  `;
+  alertDiv.classList.remove('hide');
+}
+
+function showToast(type, title, message) {
+  const toast = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const titleEl = document.getElementById('toast-title');
+  const messageEl = document.getElementById('toast-message');
+  
+  const icons = {
+    success: { class: 'fa-check-circle', color: '#10b981' },
+    error: { class: 'fa-exclamation-circle', color: '#ef4444' },
+    info: { class: 'fa-info-circle', color: '#3b82f6' }
+  };
+  
+  toast.className = `toast ${type}`;
+  icon.className = `fas ${icons[type].class} text-2xl`;
+  icon.style.color = icons[type].color;
+  titleEl.textContent = title;
+  messageEl.textContent = message;
+  
+  toast.classList.add('show');
+  
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+function resetScanner() {
+  document.getElementById('scanner-section').classList.remove('hide');
+  document.getElementById('result-section').classList.add('hide');
+  document.getElementById('barang-info').classList.add('hide');
+  document.getElementById('btn-start-scan').classList.remove('hide');
+  document.getElementById('manual-id').value = '';
+  document.getElementById('form-pengeluaran').reset();
+  document.getElementById('result-alert').classList.add('hide');
+  currentBarangData = null;
+}
+
+// =========================================================================
+// INIT
+// =========================================================================
+
+window.addEventListener('DOMContentLoaded', () => {
+  console.log('🚀 Fast QR Scanner Ready!');
+  
+  // Check if user already logged in
+  const savedUser = localStorage.getItem('currentUser');
+  if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    document.getElementById('view-login').classList.add('hide');
+    document.getElementById('view-scanner').classList.remove('hide');
+    document.getElementById('petugas').value = currentUser.nama;
+  }
+  
+  // Set default date
+  document.getElementById('tgl').value = '2026-06-08';
+});
+</script>
+
+</body>
+</html>
