@@ -546,6 +546,11 @@ function handleLogin(event) {
   const username = document.getElementById('login-username').value.trim();
   const password = document.getElementById('login-password').value;
   
+  if (!username || !password) {
+    showToast('error', 'Error', 'Username dan password harus diisi!');
+    return;
+  }
+  
   const btn = event.target.querySelector('button[type="submit"]');
   const originalHTML = btn.innerHTML;
   btn.innerHTML = '<span class="loading"></span> <span>Memproses...</span>';
@@ -560,11 +565,19 @@ function handleLogin(event) {
       return response.json();
     })
     .then(data => {
-      console.log('Login response:', data); // Debug log
+      console.log('Login response:', data);
       
-      if (data.status && data.user) {
+      if (data.status === true && data.user && data.user.nama) {
         currentUser = data.user;
-        localStorage.setItem('currentUser', JSON.stringify(data.user));
+        
+        // Simpan ke localStorage dengan validasi
+        try {
+          localStorage.setItem('currentUser', JSON.stringify(data.user));
+          console.log('✅ User saved to localStorage');
+        } catch (err) {
+          console.error('Error saving to localStorage:', err);
+        }
+        
         showToast('success', 'Login Berhasil', `Selamat datang, ${data.user.nama}!`);
         
         setTimeout(() => {
@@ -578,12 +591,24 @@ function handleLogin(event) {
     })
     .catch(err => {
       console.error('Login error:', err);
-      showToast('error', 'Error', 'Gagal menghubungi server. Cek koneksi internet atau URL Apps Script.');
+      showToast('error', 'Error', 'Gagal menghubungi server. Pastikan URL Apps Script sudah benar.');
     })
     .finally(() => {
       btn.innerHTML = originalHTML;
       btn.disabled = false;
     });
+}
+
+function handleLogout() {
+  if (confirm('Yakin ingin logout?')) {
+    localStorage.removeItem('currentUser');
+    currentUser = null;
+    stopScanner();
+    document.getElementById('view-scanner').classList.add('hide');
+    document.getElementById('view-login').classList.remove('hide');
+    document.getElementById('form-login').reset();
+    showToast('info', 'Logout', 'Anda telah keluar dari sistem.');
+  }
 }
 
 // =========================================================================
@@ -621,18 +646,13 @@ function startScanner() {
 }
 
 function onScanSuccess(decodedText, decodedResult) {
-  // Stop scanner
   stopScanner();
-  
-  // Play beep sound
   playBeep();
-  
-  // Process barcode
   processBarcode(decodedText.trim().toUpperCase());
 }
 
 function onScanError(error) {
-  // Ignore scan errors (normal saat mencari kode)
+  // Ignore scan errors
 }
 
 function stopScanner() {
@@ -694,7 +714,6 @@ function handleManualInput(event) {
 function processBarcode(idBarang) {
   showAlert('info', `🔍 Mencari barang: ${idBarang}...`);
   
-  // Call Apps Script API
   fetch(`${APPS_SCRIPT_URL}?action=quickScan&id=${encodeURIComponent(idBarang)}`)
     .then(response => response.json())
     .then(data => {
@@ -738,10 +757,11 @@ function showBarangInfo(barang) {
   }
   
   // Set default values
-  document.getElementById('tgl').value = '2026-06-08'; // Current date
+  const today = new Date();
+  const dateString = today.toISOString().split('T')[0];
+  document.getElementById('tgl').value = dateString;
   document.getElementById('qty').value = '';
   
-  // Focus to quantity
   setTimeout(() => {
     document.getElementById('qty').focus();
   }, 300);
@@ -873,16 +893,28 @@ window.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Fast QR Scanner Ready!');
   
   // Check if user already logged in
-  const savedUser = localStorage.getItem('currentUser');
-  if (savedUser) {
-    currentUser = JSON.parse(savedUser);
-    document.getElementById('view-login').classList.add('hide');
-    document.getElementById('view-scanner').classList.remove('hide');
-    document.getElementById('petugas').value = currentUser.nama;
+  try {
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser && savedUser !== 'undefined' && savedUser !== 'null') {
+      currentUser = JSON.parse(savedUser);
+      if (currentUser && currentUser.nama) {
+        document.getElementById('view-login').classList.add('hide');
+        document.getElementById('view-scanner').classList.remove('hide');
+        document.getElementById('petugas').value = currentUser.nama;
+        console.log('✅ Auto-login berhasil:', currentUser.nama);
+      } else {
+        localStorage.removeItem('currentUser');
+      }
+    }
+  } catch (err) {
+    console.error('Error parsing saved user:', err);
+    localStorage.removeItem('currentUser');
   }
   
-  // Set default date
-  document.getElementById('tgl').value = '2026-06-08';
+  // Set default date to today
+  const today = new Date();
+  const dateString = today.toISOString().split('T')[0];
+  document.getElementById('tgl').value = dateString;
 });
 </script>
 
